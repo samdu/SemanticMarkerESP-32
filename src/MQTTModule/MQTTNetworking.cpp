@@ -1235,11 +1235,13 @@ void checkAndReconnectWIFI_MQTTNetworking()
             //! daphne: WiFi is up, so never restart it for a broker that is down.
             //! Restarting WiFi here every 30 s churned the WiFi association
             //! for as long as the broker was unreachable. Retry only MQTT: from the
-            //! gave-up state, or after a connection the broker dropped, start a
-            //! fresh round of attempts; while a round is running, leave it alone.
+            //! any state other than a setup round in progress (gave up, or a
+            //! connection the broker dropped) start a fresh round of MQTT
+            //! attempts; while a round is running, leave it alone.
             tryReconnect = false;
             if (!isConnectedWIFI_MQTTState()
-                && (_WIFI_MQTTState == disconnectedMQTT || _WIFI_MQTTState == connectedMQTT))
+                && _WIFI_MQTTState != preSetupWIFI && _WIFI_MQTTState != waitingForWIFI
+                && _WIFI_MQTTState != preSetupMQTT && _WIFI_MQTTState != waitingForMQTT)
             {
                 SerialMin.println("MQTT down with WiFi up: retrying MQTT only");
                 _globalMQTTAttempts = 0;
