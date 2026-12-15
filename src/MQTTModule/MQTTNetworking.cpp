@@ -1232,11 +1232,20 @@ void checkAndReconnectWIFI_MQTTNetworking()
             println_SPIFFModule((char*)"WIFI WL_CONNECTED");
 #endif
             SerialLots.printf("isConnectedWIFI = %s\n",isConnectedWIFI_MQTTState()?"connected":"not connected");
-            //!it seems the WIFI can reconnect -- but all the MQTT isn't restarted.. So if our internal state things WIFI is off, reconnect anyway..
-            if (!isConnectedWIFI_MQTTState())
-                tryReconnect = true;
-            else
-                tryReconnect = false;
+            //! daphne: WiFi is up, so never restart it for a broker that is down.
+            //! Restarting WiFi here every 30 s churned the WiFi association
+            //! for as long as the broker was unreachable. Retry only MQTT: from the
+            //! gave-up state, or after a connection the broker dropped, start a
+            //! fresh round of attempts; while a round is running, leave it alone.
+            tryReconnect = false;
+            if (!isConnectedWIFI_MQTTState()
+                && (_WIFI_MQTTState == disconnectedMQTT || _WIFI_MQTTState == connectedMQTT))
+            {
+                SerialMin.println("MQTT down with WiFi up: retrying MQTT only");
+                _globalMQTTAttempts = 0;
+                _WIFI_MQTTState = preSetupMQTT;
+                startDelay_WIFI_MQTTState();
+            }
             break ;
         case WL_CONNECT_FAILED:
 //            printTimestamp_SPIFFModule();
