@@ -674,8 +674,10 @@ char *getDeviceNameMQTT()
     if (!savedDeviceName)
         savedDeviceName = NOTSET_STRING;
     
+    //! savedDeviceName points at the shared _preferenceBuffer, which the next
+    //! getPreference_mainModule call overwrites (e.g. a WiFi credential), so keep a copy
     if (!_deviceNameString)
-        _deviceNameString = savedDeviceName; //NOTSET_STRING;
+        _deviceNameString = createCopy(savedDeviceName);
     return _deviceNameString;
     // return _chipName;
 }
